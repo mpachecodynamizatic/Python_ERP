@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}{{ producto.nombre }} - ERP Genérico{% endblock %}
+
+{% block breadcrumb %}
+{{ super() }}
+<li>Productos</li>
+<li>{{ producto.nombre }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xs-12 col-sm-7 col-md-7 col-lg-4">
+        <h1 class="page-title txt-color-blueDark">
+            <i class="fa fa-cube fa-fw"></i>
+            {{ producto.nombre }}
+            <span>&gt; Detalle</span>
+        </h1>
+    </div>
+    <div class="col-xs-12 col-sm-5 col-md-5 col-lg-8">
+        <div class="btn-group pull-right" style="margin-top: 25px;">
+            <a href="{{ url_for('productos.editar', producto_id=producto.id) }}" class="btn btn-warning">
+                <i class="fa fa-edit"></i> Editar
+            </a>
+            <a href="{{ url_for('productos.lista') }}" class="btn btn-default">
+                <i class="fa fa-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<section id="widget-grid">
+    <div class="row">
+        <article class="col-sm-12 col-md-8">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-cube"></i></span>
+                    <h2>Información del Producto</h2>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr>
+                                    <th width="30%">Estado</th>
+                                    <td>
+                                        {% if producto.activo %}
+                                            <span class="label label-success"><i class="fa fa-check"></i> Activo</span>
+                                        {% else %}
+                                            <span class="label label-danger"><i class="fa fa-times"></i> Inactivo</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Código</th>
+                                    <td><strong>{{ producto.codigo }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <td>
+                                        {% if producto.es_inventariable %}
+                                            <span class="label label-info"><i class="fa fa-cubes"></i> Inventariable</span>
+                                        {% else %}
+                                            <span class="label label-default"><i class="fa fa-wrench"></i> Servicio</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Descripción</th>
+                                    <td>{{ producto.descripcion or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Precio</th>
+                                    <td><strong class="text-success">{{ "%.2f"|format(producto.precio) }} €</strong></td>
+                                </tr>
+                                {% if producto.es_inventariable %}
+                                <tr>
+                                    <th>Stock Actual</th>
+                                    <td>
+                                        {% if producto.stock_bajo_minimo %}
+                                            <span class="text-danger">
+                                                <strong>{{ producto.stock_actual }} unidades</strong>
+                                                <i class="fa fa-warning"></i> Bajo mínimo
+                                            </span>
+                                        {% else %}
+                                            <span class="text-success"><strong>{{ producto.stock_actual }} unidades</strong></span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Stock Mínimo</th>
+                                    <td>{{ producto.stock_minimo }} unidades</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <th>Fecha de Alta</th>
+                                    <td>{{ producto.fecha_alta.strftime('%d/%m/%Y %H:%M') if producto.fecha_alta else '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Última Modificación</th>
+                                    <td>{{ producto.fecha_modificacion.strftime('%d/%m/%Y %H:%M') if producto.fecha_modificacion else '-' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        {% if producto.es_inventariable and producto.stock_bajo_minimo %}
+                        <div class="alert alert-warning">
+                            <i class="fa fa-warning"></i> <strong>Alerta:</strong> El stock actual está por debajo del mínimo establecido.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </article>
+        
+        <article class="col-sm-12 col-md-4">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-bar-chart"></i></span>
+                    <h2>Estadísticas</h2>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <ul class="list-unstyled">
+                            <li><i class="fa fa-shopping-cart"></i> Ventas: <strong>0</strong></li>
+                            {% if producto.es_inventariable %}
+                            <li><i class="fa fa-cubes"></i> Movimientos: <strong>0</strong></li>
+                            {% endif %}
+                        </ul>
+                        <hr>
+                        <p class="text-muted"><small>Funcionalidad disponible próximamente</small></p>
+                    </div>
+                </div>
+            </div>
+            
+            {% if producto.es_inventariable %}
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-exchange"></i></span>
+                    <h2>Últimos Movimientos</h2>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <p class="text-muted text-center">No hay movimientos registrados</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </article>
+    </div>
+</section>
+{% endblock %}

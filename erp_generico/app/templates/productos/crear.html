@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Producto - ERP Genérico{% endblock %}
+
+{% block breadcrumb %}
+{{ super() }}
+<li>Productos</li>
+<li>Nuevo</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xs-12 col-sm-7 col-md-7 col-lg-4">
+        <h1 class="page-title txt-color-blueDark">
+            <i class="fa fa-cube fa-fw"></i>
+            Productos
+            <span>&gt; Nuevo Producto</span>
+        </h1>
+    </div>
+</div>
+
+<section id="widget-grid">
+    <div class="row">
+        <article class="col-sm-12 col-md-10 col-lg-8">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-plus"></i></span>
+                    <h2>Datos del Producto</h2>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <form method="POST" class="smart-form">
+                            {{ form.hidden_tag() }}
+                            
+                            <fieldset>
+                                <legend>Información General</legend>
+                                
+                                <div class="row">
+                                    <section class="col col-4">
+                                        <label class="label">{{ form.codigo.label }}</label>
+                                        <label class="input">
+                                            {{ form.codigo(class="form-control") }}
+                                        </label>
+                                        {% if form.codigo.errors %}
+                                            <div class="note note-error">{{ form.codigo.errors[0] }}</div>
+                                        {% endif %}
+                                    </section>
+                                    
+                                    <section class="col col-8">
+                                        <label class="label">{{ form.nombre.label }}</label>
+                                        <label class="input">
+                                            {{ form.nombre(class="form-control") }}
+                                        </label>
+                                        {% if form.nombre.errors %}
+                                            <div class="note note-error">{{ form.nombre.errors[0] }}</div>
+                                        {% endif %}
+                                    </section>
+                                </div>
+                                
+                                <section>
+                                    <label class="label">{{ form.descripcion.label }}</label>
+                                    <label class="textarea">
+                                        {{ form.descripcion(class="form-control", rows=3) }}
+                                    </label>
+                                </section>
+                                
+                                <div class="row">
+                                    <section class="col col-6">
+                                        <label class="label">{{ form.tipo.label }}</label>
+                                        <label class="select">
+                                            {{ form.tipo(class="form-control", id="tipo-producto") }}
+                                            <i></i>
+                                        </label>
+                                        {% if form.tipo.errors %}
+                                            <div class="note note-error">{{ form.tipo.errors[0] }}</div>
+                                        {% endif %}
+                                    </section>
+                                    
+                                    <section class="col col-6">
+                                        <label class="label">{{ form.precio.label }}</label>
+                                        <label class="input">
+                                            <i class="icon-append">€</i>
+                                            {{ form.precio(class="form-control", step="0.01") }}
+                                        </label>
+                                        {% if form.precio.errors %}
+                                            <div class="note note-error">{{ form.precio.errors[0] }}</div>
+                                        {% endif %}
+                                    </section>
+                                </div>
+                            </fieldset>
+                            
+                            <fieldset id="stock-section">
+                                <legend>Control de Stock</legend>
+                                
+                                <div class="row">
+                                    <section class="col col-6">
+                                        <label class="label">{{ form.stock_actual.label }}</label>
+                                        <label class="input">
+                                            {{ form.stock_actual(class="form-control") }}
+                                        </label>
+                                    </section>
+                                    
+                                    <section class="col col-6">
+                                        <label class="label">{{ form.stock_minimo.label }}</label>
+                                        <label class="input">
+                                            {{ form.stock_minimo(class="form-control") }}
+                                        </label>
+                                    </section>
+                                </div>
+                                
+                                <div class="note note-info">
+                                    <strong>Nota:</strong> El stock mínimo se utiliza para generar alertas cuando el stock actual sea inferior.
+                                </div>
+                            </fieldset>
+                            
+                            <fieldset>
+                                <legend>Estado</legend>
+                                
+                                <section>
+                                    <label class="checkbox">
+                                        {{ form.activo() }} <i></i>Producto Activo
+                                    </label>
+                                </section>
+                            </fieldset>
+                            
+                            <footer>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-save"></i> Guardar
+                                </button>
+                                <a href="{{ url_for('productos.lista') }}" class="btn btn-default">
+                                    <i class="fa fa-times"></i> Cancelar
+                                </a>
+                            </footer>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Mostrar/ocultar sección de stock según el tipo
+    function toggleStockSection() {
+        var tipo = $('#tipo-producto').val();
+        if (tipo === 'servicio') {
+            $('#stock-section').hide();
+        } else {
+            $('#stock-section').show();
+        }
+    }
+    
+    $('#tipo-producto').change(toggleStockSection);
+    toggleStockSection(); // Ejecutar al cargar
+});
+</script>
+{% endblock %}

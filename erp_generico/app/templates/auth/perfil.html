@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Mi Perfil{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fa fa-user"></i> Mi Perfil
+                </h3>
+                <div class="card-tools">
+                    <a href="{{ url_for('auth.cambiar_password') }}" class="btn btn-sm btn-warning">
+                        <i class="fa fa-key"></i> Cambiar Contraseña
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Usuario:</strong></div>
+                    <div class="col-md-8">{{ usuario.username }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Email:</strong></div>
+                    <div class="col-md-8">{{ usuario.email }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Nombre:</strong></div>
+                    <div class="col-md-8">{{ usuario.nombre }} {{ usuario.apellidos or '' }}</div>
+                </div>
+                
+                {% if usuario.telefono %}
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Teléfono:</strong></div>
+                    <div class="col-md-8">{{ usuario.telefono }}</div>
+                </div>
+                {% endif %}
+                
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Rol:</strong></div>
+                    <div class="col-md-8">
+                        {% if usuario.rol == 'admin' %}
+                            <span class="badge bg-danger">Administrador</span>
+                        {% elif usuario.rol == 'gerente' %}
+                            <span class="badge bg-warning">Gerente</span>
+                        {% elif usuario.rol == 'vendedor' %}
+                            <span class="badge bg-info">Vendedor</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Usuario</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Fecha de Registro:</strong></div>
+                    <div class="col-md-8">{{ usuario.fecha_creacion|date }}</div>
+                </div>
+                
+                {% if usuario.ultimo_acceso %}
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Último Acceso:</strong></div>
+                    <div class="col-md-8">{{ usuario.ultimo_acceso|date }}</div>
+                </div>
+                {% endif %}
+                
+                {% if usuario.notas %}
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Notas:</strong></div>
+                    <div class="col-md-8">{{ usuario.notas }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es" id="extr-page">
+<head>
+    <meta charset="utf-8">
+    <title>Iniciar Sesión - {{ config_sistema.nombre_empresa }}</title>
+    <meta name="description" content="Sistema ERP Genérico">
+    <meta name="author" content="ERP System">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Estilos CSS -->
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/font-awesome.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/smartadmin-production-plugins.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/smartadmin-production.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/smartadmin-skins.min.css') }}">
+    
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon/favicon.ico') }}" type="image/x-icon">
+</head>
+
+<body class="animated fadeInDown">
+
+    <header id="header">
+        <div id="logo-group">
+            <span id="logo" style="display: flex; align-items: center; height: 49px;">
+                {% if config_sistema.icono_empresa %}
+                    <img src="{{ url_for('static', filename=config_sistema.icono_empresa) }}" 
+                         alt="Icono" 
+                         style="max-height: 35px; width: auto; margin-left: 15px; margin-right: 10px; object-fit: contain;">
+                {% endif %}
+                <h3 style="color: white; margin: 0; font-size: 18px; white-space: nowrap;">
+                    {{ config_sistema.nombre_empresa }}
+                </h3>
+            </span>
+        </div>
+    </header>
+
+    <div id="main" role="main">
+        <!-- MAIN CONTENT -->
+        <div id="content" class="container">
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-7 col-lg-8 hidden-xs hidden-sm">
+                    {% if config_sistema.logo_empresa %}
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <img src="{{ url_for('static', filename=config_sistema.logo_empresa) }}" 
+                                 alt="{{ config_sistema.nombre_empresa }}" 
+                                 style="max-width: 400px; max-height: 150px;">
+                        </div>
+                    {% else %}
+                        <h1 class="txt-color-red login-header-big">{{ config_sistema.nombre_empresa }}</h1>
+                    {% endif %}
+                    <div class="hero">
+                        <div class="pull-left login-desc-box-l">
+                            <h4 class="paragraph-header">Sistema de Gestión Empresarial Completo</h4>
+                            <p>Gestiona tu empresa de forma eficiente con nuestro sistema ERP integral.</p>
+                            <div class="login-app-icons">
+                                <a href="javascript:void(0);" class="btn btn-danger btn-sm"><i class="fa fa-users"></i> Clientes</a>
+                                <a href="javascript:void(0);" class="btn btn-danger btn-sm"><i class="fa fa-cube"></i> Productos</a>
+                                <a href="javascript:void(0);" class="btn btn-danger btn-sm"><i class="fa fa-file-text"></i> Facturas</a>
+                            </div>
+                        </div>
+                        
+                        {% if config.get('STATIC_FOLDER') %}
+                        <img src="{{ url_for('static', filename='img/demo/iphoneview.png') }}" 
+                             class="pull-right display-image" alt="" style="width:210px" 
+                             onerror="this.style.display='none'">
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
+                            <h5 class="about-heading">Módulos Integrados</h5>
+                            <p>
+                                Gestión de clientes, proveedores, productos, ofertas, pedidos, albaranes y facturas.
+                                Todo integrado en una única plataforma.
+                            </p>
+                        </div>
+                        <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
+                            <h5 class="about-heading">Seguro y Eficiente</h5>
+                            <p>
+                                Sistema de autenticación robusto con control de roles y permisos.
+                                Protege tu información empresarial con tecnología de última generación.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xs-12 col-sm-12 col-md-5 col-lg-4">
+                    <div class="well no-padding">
+                        <form method="POST" action="{{ url_for('auth.login') }}" id="login-form" class="smart-form client-form">
+                            {{ form.hidden_tag() }}
+                            
+                            <header>
+                                Iniciar Sesión
+                            </header>
+
+                            {% with messages = get_flashed_messages(with_categories=true) %}
+                                {% if messages %}
+                                    {% for category, message in messages %}
+                                    <div class="alert alert-{{ 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'info' }} alert-block" style="margin: 15px;">
+                                        <a class="close" data-dismiss="alert" href="#">×</a>
+                                        <h4 class="alert-heading">
+                                            {% if category == 'danger' %}
+                                                <i class="fa fa-times-circle"></i> Error
+                                            {% elif category == 'warning' %}
+                                                <i class="fa fa-warning"></i> Advertencia
+                                            {% else %}
+                                                <i class="fa fa-info-circle"></i> Información
+                                            {% endif %}
+                                        </h4>
+                                        {{ message }}
+                                    </div>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endwith %}
+
+                            <fieldset>
+                                <section>
+                                    <label class="label">{{ form.username.label.text }}</label>
+                                    <label class="input"> 
+                                        <i class="icon-append fa fa-user"></i>
+                                        {{ form.username(placeholder="Ingresa tu usuario", autofocus=true) }}
+                                        {% if form.username.errors %}
+                                            <b class="tooltip tooltip-bottom-right txt-color-red">
+                                                <i class="fa fa-warning"></i> 
+                                                {% for error in form.username.errors %}{{ error }}{% endfor %}
+                                            </b>
+                                        {% else %}
+                                            <b class="tooltip tooltip-top-right">
+                                                <i class="fa fa-user txt-color-teal"></i> 
+                                                Por favor ingresa tu nombre de usuario
+                                            </b>
+                                        {% endif %}
+                                    </label>
+                                </section>
+
+                                <section>
+                                    <label class="label">{{ form.password.label.text }}</label>
+                                    <label class="input"> 
+                                        <i class="icon-append fa fa-lock"></i>
+                                        {{ form.password(placeholder="Ingresa tu contraseña") }}
+                                        {% if form.password.errors %}
+                                            <b class="tooltip tooltip-bottom-right txt-color-red">
+                                                <i class="fa fa-warning"></i> 
+                                                {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                            </b>
+                                        {% else %}
+                                            <b class="tooltip tooltip-top-right">
+                                                <i class="fa fa-lock txt-color-teal"></i> 
+                                                Ingresa tu contraseña
+                                            </b>
+                                        {% endif %}
+                                    </label>
+                                </section>
+
+                                <section>
+                                    <label class="checkbox">
+                                        {{ form.remember_me(checked="") }}
+                                        <i></i>{{ form.remember_me.label.text }}
+                                    </label>
+                                </section>
+                            </fieldset>
+                            
+                            <footer>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-sign-in"></i> Iniciar Sesión
+                                </button>
+                            </footer>
+                        </form>
+                    </div>
+                    
+                    <p class="text-center text-muted">
+                        <small>ERP Genérico © 2026</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts JS -->
+    <script src="{{ url_for('static', filename='js/libs/jquery-2.1.1.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/libs/jquery-ui-1.10.3.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/bootstrap/bootstrap.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/plugin/jquery-validate/jquery.validate.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.config.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.min.js') }}"></script>
+
+    <script type="text/javascript">
+        $(function() {
+            // Validación del formulario
+            $("#login-form").validate({
+                rules : {
+                    username : {
+                        required : true,
+                        minlength : 3
+                    },
+                    password : {
+                        required : true,
+                        minlength : 3
+                    }
+                },
+                messages : {
+                    username : {
+                        required : 'Por favor ingresa tu usuario',
+                        minlength : 'El usuario debe tener al menos 3 caracteres'
+                    },
+                    password : {
+                        required : 'Por favor ingresa tu contraseña',
+                        minlength : 'La contraseña debe tener al menos 3 caracteres'
+                    }
+                },
+                errorPlacement : function(error, element) {
+                    error.insertAfter(element.parent());
+                }
+            });
+
+            // Auto-cerrar alertas después de 5 segundos
+            setTimeout(function() {
+                $('.alert').fadeOut('slow');
+            }, 5000);
+        });
+    </script>
+
+</body>
+</html>

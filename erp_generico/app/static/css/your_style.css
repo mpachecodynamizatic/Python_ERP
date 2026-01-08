@@ -1,0 +1,142 @@
+/*
+ * It is advised not to edit the smartadmin_production.css
+ * as this will override any changes you make in the 
+ * later versions of this theme. 
+ * 
+ * We advise that you use use this CSS to override 
+ * SmartAdmin styles. 
+ * 
+ * Rename the stylesheet to whatever your liking so it will stay
+ * unique to you with each update of SmartAdmin.
+ */
+
+/*
+ * INDEX
+ * 
+ * - HTML
+ * - BODY
+ * - CUSTOM STYLES
+ */
+
+/* ========================================
+   AJUSTES DE LAYOUT PARA CONTENIDO PRINCIPAL
+   ======================================== */
+
+/* Por defecto, sin menú lateral */
+body #main {
+    margin-left: 0 !important;
+    transition: margin-left 0.3s ease;
+}
+
+/* Con menú lateral visible (cuando el usuario está autenticado) */
+body #left-panel {
+    position: fixed;
+    top: 49px;
+    left: 0;
+    width: 220px;
+    height: calc(100% - 49px);
+    overflow-y: auto;
+    z-index: 904;
+}
+
+/* Ajustar el main cuando existe el menú lateral */
+body #left-panel ~ #main {
+    margin-left: 220px !important;
+}
+
+/* Header siempre fijo en la parte superior */
+#header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 905;
+    /* Usar el mismo fondo que el menú lateral */
+    background: #3a3633 !important;
+    background-image: none !important;
+    border-bottom: 1px solid #2a2725;
+}
+
+/* Color del texto en el header */
+#header #logo h3 {
+    color: white !important;
+}
+
+/* Ajustar colores de botones en el header */
+#header .btn-header a,
+#header .btn-header a i {
+    color: #dddddd !important;
+}
+
+#header .btn-header a:hover,
+#header .btn-header a:hover i {
+    color: #ffffff !important;
+}
+
+/* Dropdown del usuario en header */
+#header #user-menu a {
+    color: #dddddd !important;
+}
+
+#header #user-menu a:hover {
+    color: #ffffff !important;
+}
+
+/* Ajustar el main debajo del header */
+#main {
+    padding-top: 49px;
+    min-height: 100vh;
+}
+
+/* Ajustes para pantallas pequeñas */
+@media (max-width: 979px) {
+    body #left-panel ~ #main {
+        margin-left: 0 !important;
+    }
+    
+    #left-panel {
+        left: -220px;
+    }
+    
+    body.menu-on-top #left-panel,
+    body.minified #left-panel {
+        left: 0;
+    }
+}
+
+/* ========================================
+   MEJORAR ESPACIADO Y VISIBILIDAD
+   ======================================== */
+
+/* Espaciado del contenido */
+#content {
+    padding: 10px 14px;
+}
+
+/* Asegurar que las alertas sean visibles */
+.alert {
+    margin-bottom: 15px;
+}
+
+/* Breadcrumb */
+#ribbon {
+    min-height: 40px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #ccc;
+    padding: 10px 14px;
+}
+
+/* ========================================
+   AJUSTES ESPECÍFICOS PARA ERP
+   ======================================== */
+
+/* Asegurar que las tablas no se desborden */
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Mejorar la visualización de cards */
+.card {
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}

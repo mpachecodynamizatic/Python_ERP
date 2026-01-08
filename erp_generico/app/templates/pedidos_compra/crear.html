@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Nuevo Pedido de Compra - ERP Genérico{% endblock %}
+{% block breadcrumb %}
+<li><a href="{{ url_for('main.dashboard') }}">Inicio</a></li>
+<li><a href="{{ url_for('pedidos_compra.lista') }}">Pedidos de Compra</a></li>
+<li>Nuevo</li>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title txt-color-blueDark"><i class="fa fa-shopping-basket"></i> Nuevo Pedido de Compra</h1>
+
+<section id="widget-grid">
+    <div class="row">
+        <article class="col-sm-12">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"> <i class="fa fa-edit"></i> </span>
+                    <h2>Datos del Pedido</h2>
+                </header>
+                
+                <div class="widget-body">
+                    <form id="formPedido" action="{{ url_for('pedidos_compra.crear') }}" method="POST" class="smart-form">
+                        <fieldset>
+                            <div class="row">
+                                <section class="col col-6">
+                                    <label class="label">Proveedor *</label>
+                                    <label class="select">
+                                        <select name="proveedor_id" id="proveedor_id" required>
+                                            <option value="">Seleccione un proveedor...</option>
+                                            {% for proveedor in proveedores %}
+                                            <option value="{{ proveedor.id }}">{{ proveedor.nombre }}</option>
+                                            {% endfor %}
+                                        </select> <i></i>
+                                    </label>
+                                </section>
+                                <section class="col col-3">
+                                    <label class="label">Fecha *</label>
+                                    <label class="input">
+                                        <i class="icon-append fa fa-calendar"></i>
+                                        <input type="date" name="fecha" id="fecha" required>
+                                    </label>
+                                </section>
+                                <section class="col col-3">
+                                    <label class="label">Fecha Entrega Prevista</label>
+                                    <label class="input">
+                                        <i class="icon-append fa fa-calendar"></i>
+                                        <input type="date" name="fecha_entrega_prevista" id="fecha_entrega_prevista">
+                                    </label>
+                                </section>
+                            </div>
+                            
+                            <section>
+                                <label class="label">Observaciones</label>
+                                <label class="textarea">
+                                    <textarea name="observaciones" rows="3"></textarea>
+                                </label>
+                            </section>
+                        </fieldset>
+                        
+                        <fieldset>
+                            <legend>Líneas del Pedido</legend>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="tablaLineas">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 40%">Producto</th>
+                                            <th style="width: 15%">Cantidad</th>
+                                            <th style="width: 15%">Precio</th>
+                                            <th style="width: 10%">Descuento %</th>
+                                            <th style="width: 15%">Importe</th>
+                                            <th style="width: 5%"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lineasBody">
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="6">
+                                                <button type="button" class="btn btn-success btn-sm" onclick="agregarLinea()">
+                                                    <i class="fa fa-plus"></i> Agregar Línea
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" class="text-right"><strong>Subtotal:</strong></td>
+                                            <td class="text-right"><strong id="subtotal">0.00 €</strong></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" class="text-right"><strong>IVA (21%):</strong></td>
+                                            <td class="text-right"><strong id="iva">0.00 €</strong></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" class="text-right"><strong>Total:</strong></td>
+                                            <td class="text-right"><strong id="total">0.00 €</strong></td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            
+                            <input type="hidden" name="lineas_json" id="lineas_json">
+                        </fieldset>
+                        
+                        <footer>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-save"></i> Guardar Pedido
+                            </button>
+                            <a href="{{ url_for('pedidos_compra.lista') }}" class="btn btn-default">
+                                <i class="fa fa-times"></i> Cancelar
+                            </a>
+                        </footer>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+
+<script>
+const productos = {{ productos|tojson }};
+let lineas = [];
+let lineaIdCounter = 1;
+
+document.getElementById('fecha').valueAsDate = new Date();
+
+function agregarLinea() {
+    const lineaId = lineaIdCounter++;
+    const linea = {
+        id: lineaId,
+        producto_id: '',
+        cantidad: 1,
+        precio_unitario: 0,
+        descuento: 0,
+        importe: 0
+    };
+    lineas.push(linea);
+    renderLineas();
+}
+
+function renderLineas() {
+    const tbody = document.getElementById('lineasBody');
+    tbody.innerHTML = '';
+    
+    lineas.forEach(linea => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>
+                <select class="form-control" onchange="cambiarProducto(${linea.id}, this.value)">
+                    <option value="">Seleccione...</option>
+                    ${productos.map(p => `<option value="${p.id}" ${linea.producto_id == p.id ? 'selected' : ''}>${p.nombre}</option>`).join('')}
+                </select>
+            </td>
+            <td><input type="number" class="form-control text-right" min="1" value="${linea.cantidad}" onchange="cambiarCantidad(${linea.id}, this.value)"></td>
+            <td><input type="number" class="form-control text-right" step="0.01" value="${linea.precio_unitario}" onchange="cambiarPrecio(${linea.id}, this.value)"></td>
+            <td><input type="number" class="form-control text-right" min="0" max="100" value="${linea.descuento}" onchange="cambiarDescuento(${linea.id}, this.value)"></td>
+            <td class="text-right"><strong>${formatCurrency(linea.importe)}</strong></td>
+            <td><button type="button" class="btn btn-xs btn-danger" onclick="eliminarLinea(${linea.id})"><i class="fa fa-trash"></i></button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+    
+    calcularTotales();
+}
+
+function cambiarProducto(lineaId, productoId) {
+    const linea = lineas.find(l => l.id === lineaId);
+    if (!linea) return;
+    
+    linea.producto_id = productoId;
+    const producto = productos.find(p => p.id == productoId);
+    if (producto) {
+        linea.precio_unitario = producto.precio_compra || 0;
+    }
+    calcularImporteLinea(linea);
+    renderLineas();
+}
+
+function cambiarCantidad(lineaId, cantidad) {
+    const linea = lineas.find(l => l.id === lineaId);
+    if (linea) {
+        linea.cantidad = parseFloat(cantidad) || 1;
+        calcularImporteLinea(linea);
+        renderLineas();
+    }
+}
+
+function cambiarPrecio(lineaId, precio) {
+    const linea = lineas.find(l => l.id === lineaId);
+    if (linea) {
+        linea.precio_unitario = parseFloat(precio) || 0;
+        calcularImporteLinea(linea);
+        renderLineas();
+    }
+}
+
+function cambiarDescuento(lineaId, descuento) {
+    const linea = lineas.find(l => l.id === lineaId);
+    if (linea) {
+        linea.descuento = parseFloat(descuento) || 0;
+        calcularImporteLinea(linea);
+        renderLineas();
+    }
+}
+
+function eliminarLinea(lineaId) {
+    lineas = lineas.filter(l => l.id !== lineaId);
+    renderLineas();
+}
+
+function calcularImporteLinea(linea) {
+    const subtotal = linea.cantidad * linea.precio_unitario;
+    const descuento = subtotal * (linea.descuento / 100);
+    linea.importe = subtotal - descuento;
+}
+
+function calcularTotales() {
+    const subtotal = lineas.reduce((sum, l) => sum + l.importe, 0);
+    const iva = subtotal * 0.21;
+    const total = subtotal + iva;
+    
+    document.getElementById('subtotal').textContent = formatCurrency(subtotal);
+    document.getElementById('iva').textContent = formatCurrency(iva);
+    document.getElementById('total').textContent = formatCurrency(total);
+}
+
+function formatCurrency(value) {
+    return value.toFixed(2) + ' €';
+}
+
+document.getElementById('formPedido').addEventListener('submit', function(e) {
+    if (lineas.length === 0) {
+        e.preventDefault();
+        alert('Debe agregar al menos una línea');
+        return false;
+    }
+    
+    const lineasData = lineas.map(l => ({
+        producto_id: parseInt(l.producto_id),
+        cantidad: l.cantidad,
+        precio_unitario: l.precio_unitario,
+        descuento_porcentaje: l.descuento
+    }));
+    
+    document.getElementById('lineas_json').value = JSON.stringify(lineasData);
+});
+
+// Agregar primera línea automáticamente
+agregarLinea();
+</script>
+{% endblock %}

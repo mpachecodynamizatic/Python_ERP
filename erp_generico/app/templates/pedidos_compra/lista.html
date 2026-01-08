@@ -1,0 +1,113 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Pedidos de Compra - ERP Genérico{% endblock %}
+
+{% block breadcrumb %}
+{{ super() }}
+<li>Pedidos de Compra</li>
+<li>Lista</li>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/smartadmin-production-plugins.min.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xs-12 col-sm-7 col-md-7 col-lg-4">
+        <h1 class="page-title txt-color-blueDark">
+            <i class="fa fa-shopping-basket fa-fw"></i>
+            Pedidos de Compra
+            <span>&gt; Lista</span>
+        </h1>
+    </div>
+    <div class="col-xs-12 col-sm-5 col-md-5 col-lg-8">
+        <ul class="list-inline pull-right page-header-top-list">
+            <li>
+                <a href="{{ url_for('pedidos_compra.crear') }}" class="btn btn-success">
+                    <i class="fa fa-plus"></i> Nuevo Pedido de Compra
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<section id="widget-grid">
+    <div class="row">
+        <article class="col-sm-12">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-shopping-basket"></i></span>
+                    <h2>Lista de Pedidos de Compra</h2>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <table class="table table-striped table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Número</th>
+                                <th>Fecha</th>
+                                <th>Proveedor</th>
+                                <th>Estado</th>
+                                <th>Total</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pedido in pedidos.items %}
+                            <tr>
+                                <td><a href="{{ url_for('pedidos_compra.detalle', pedido_id=pedido.id) }}">{{ pedido.numero }}</a></td>
+                                <td>{{ pedido.fecha|date }}</td>
+                                <td>{{ pedido.proveedor.nombre }}</td>
+                                <td>
+                                    {% if pedido.estado == 'pendiente' %}
+                                        <span class="label label-warning">Pendiente</span>
+                                    {% elif pedido.estado == 'en_preparacion' %}
+                                        <span class="label label-info">En Preparación</span>
+                                    {% elif pedido.estado == 'recibido' %}
+                                        <span class="label label-success">Recibido</span>
+                                    {% elif pedido.estado == 'cancelado' %}
+                                        <span class="label label-danger">Cancelado</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right">{{ pedido.total|currency }}</td>
+                                <td>
+                                    <a href="{{ url_for('pedidos_compra.detalle', pedido_id=pedido.id) }}" class="btn btn-xs btn-primary">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-center">No hay pedidos de compra registrados</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    {% if pedidos.pages > 1 %}
+                    <div class="text-center">
+                        <ul class="pagination">
+                            {% if pedidos.has_prev %}
+                            <li><a href="{{ url_for('pedidos_compra.lista', page=pedidos.prev_num) }}">&laquo;</a></li>
+                            {% endif %}
+                            
+                            {% for p in pedidos.iter_pages() %}
+                                {% if p %}
+                                    <li {% if p == pedidos.page %}class="active"{% endif %}>
+                                        <a href="{{ url_for('pedidos_compra.lista', page=p) }}">{{ p }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if pedidos.has_next %}
+                            <li><a href="{{ url_for('pedidos_compra.lista', page=pedidos.next_num) }}">&raquo;</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}

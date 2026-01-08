@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Configuración del Sistema - ERP Genérico{% endblock %}
+
+{% block breadcrumb %}
+<li><a href="{{ url_for('main.dashboard') }}">Inicio</a></li>
+<li>Configuración</li>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title txt-color-blueDark">
+    <i class="fa fa-cog fa-fw"></i> Configuración del Sistema
+</h1>
+
+<section id="widget-grid">
+    <div class="row">
+        <article class="col-sm-12 col-md-10 col-lg-8">
+            <div class="jarviswidget" id="wid-id-0" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"> <i class="fa fa-edit"></i> </span>
+                    <h2>Datos de la Empresa</h2>
+                </header>
+                
+                <div>
+                    <div class="widget-body">
+                        <form method="POST" enctype="multipart/form-data" class="smart-form">
+                            {{ form.hidden_tag() }}
+                            
+                            <fieldset>
+                                <section>
+                                    <label class="label">{{ form.nombre_empresa.label.text }}</label>
+                                    <label class="input">
+                                        <i class="icon-append fa fa-building"></i>
+                                        {{ form.nombre_empresa(class="form-control", placeholder="Nombre de tu empresa") }}
+                                    </label>
+                                    {% if form.nombre_empresa.errors %}
+                                        <div class="alert alert-danger">
+                                            {% for error in form.nombre_empresa.errors %}
+                                                <p>{{ error }}</p>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </section>
+                                
+                                <section>
+                                    <label class="label">{{ form.logo_empresa.label.text }}</label>
+                                    <div class="input input-file">
+                                        <span class="button">
+                                            <input type="file" id="logo_empresa" name="logo_empresa" accept="image/*">
+                                            Seleccionar Logo
+                                        </span>
+                                        <input type="text" placeholder="Logo para PDFs y pantalla de login" readonly="">
+                                    </div>
+                                    {% if config.logo_empresa %}
+                                        <div class="note" style="margin-top: 10px;">
+                                            <strong>Logo actual:</strong><br>
+                                            <img src="{{ url_for('static', filename=config.logo_empresa) }}" 
+                                                 alt="Logo actual" 
+                                                 style="max-width: 200px; max-height: 100px; margin-top: 10px; border: 1px solid #ddd; padding: 5px;">
+                                            <form method="POST" action="{{ url_for('configuracion.eliminar_logo') }}" style="display: block; margin-top: 10px;">
+                                                {{ form.csrf_token }}
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Está seguro de eliminar el logo?');">
+                                                    <i class="fa fa-trash-o"></i> Eliminar Logo
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                    <div class="note" style="margin-top: 10px;">
+                                        <strong>Nota:</strong> Este logo se utilizará en los PDFs de documentos y en la pantalla de login. 
+                                        Formatos aceptados: JPG, PNG. Tamaño recomendado: 400x200px.
+                                    </div>
+                                </section>
+                                
+                                <section>
+                                    <label class="label">{{ form.icono_empresa.label.text }}</label>
+                                    <div class="input input-file">
+                                        <span class="button">
+                                            <input type="file" id="icono_empresa" name="icono_empresa" accept="image/*">
+                                            Seleccionar Icono
+                                        </span>
+                                        <input type="text" placeholder="Icono para la barra de título" readonly="">
+                                    </div>
+                                    {% if config.icono_empresa %}
+                                        <div class="note" style="margin-top: 10px;">
+                                            <strong>Icono actual:</strong><br>
+                                            <img src="{{ url_for('static', filename=config.icono_empresa) }}" 
+                                                 alt="Icono actual" 
+                                                 style="max-width: 50px; max-height: 50px; margin-top: 10px; border: 1px solid #ddd; padding: 5px;">
+                                            <form method="POST" action="{{ url_for('configuracion.eliminar_icono') }}" style="display: block; margin-top: 10px;">
+                                                {{ form.csrf_token }}
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Está seguro de eliminar el icono?');">
+                                                    <i class="fa fa-trash-o"></i> Eliminar Icono
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                    <div class="note" style="margin-top: 10px;">
+                                        <strong>Nota:</strong> Este icono se mostrará en la barra de título junto al nombre de la empresa. 
+                                        Formatos aceptados: JPG, PNG, ICO. Tamaño recomendado: 32x32px o 64x64px.
+                                    </div>
+                                </section>
+                            </fieldset>
+                            
+                            <footer>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-save"></i> Guardar Configuración
+                                </button>
+                                <a href="{{ url_for('main.dashboard') }}" class="btn btn-default">
+                                    <i class="fa fa-times"></i> Cancelar
+                                </a>
+                            </footer>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Mejorar la visualización del nombre del archivo seleccionado
+    $(document).ready(function() {
+        $('input[type="file"]').on('change', function() {
+            var fileName = $(this).val().split('\\').pop();
+            $(this).parent().next('input[type="text"]').val(fileName);
+        });
+    });
+</script>
+{% endblock %}

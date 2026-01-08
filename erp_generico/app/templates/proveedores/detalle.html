@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}{{ proveedor.nombre }} - ERP Genérico{% endblock %}
+
+{% block breadcrumb %}
+{{ super() }}
+<li>Proveedores</li>
+<li>{{ proveedor.nombre }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xs-12 col-sm-7 col-md-7 col-lg-4">
+        <h1 class="page-title txt-color-blueDark">
+            <i class="fa fa-truck fa-fw"></i>
+            {{ proveedor.nombre }}
+            <span>&gt; Detalle</span>
+        </h1>
+    </div>
+    <div class="col-xs-12 col-sm-5 col-md-5 col-lg-8">
+        <div class="btn-group pull-right" style="margin-top: 25px;">
+            <a href="{{ url_for('proveedores.editar', proveedor_id=proveedor.id) }}" class="btn btn-warning">
+                <i class="fa fa-edit"></i> Editar
+            </a>
+            <a href="{{ url_for('proveedores.lista') }}" class="btn btn-default">
+                <i class="fa fa-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<section id="widget-grid">
+    <div class="row">
+        <article class="col-sm-12 col-md-8">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-truck"></i></span>
+                    <h2>Información del Proveedor</h2>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr>
+                                    <th width="30%">Estado</th>
+                                    <td>
+                                        {% if proveedor.activo %}
+                                            <span class="label label-success"><i class="fa fa-check"></i> Activo</span>
+                                        {% else %}
+                                            <span class="label label-danger"><i class="fa fa-times"></i> Inactivo</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>CIF/NIF</th>
+                                    <td>{{ proveedor.cif_nif }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Email</th>
+                                    <td><a href="mailto:{{ proveedor.email }}">{{ proveedor.email }}</a></td>
+                                </tr>
+                                <tr>
+                                    <th>Teléfono</th>
+                                    <td>{{ proveedor.telefono or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Dirección</th>
+                                    <td>{{ proveedor.direccion or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Código Postal</th>
+                                    <td>{{ proveedor.codigo_postal or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Ciudad</th>
+                                    <td>{{ proveedor.ciudad or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>País</th>
+                                    <td>{{ proveedor.pais or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Fecha de Alta</th>
+                                    <td>{{ proveedor.fecha_alta.strftime('%d/%m/%Y %H:%M') if proveedor.fecha_alta else '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Última Modificación</th>
+                                    <td>{{ proveedor.fecha_modificacion.strftime('%d/%m/%Y %H:%M') if proveedor.fecha_modificacion else '-' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        {% if proveedor.notas %}
+                        <div class="well">
+                            <h4><i class="fa fa-file-text-o"></i> Notas</h4>
+                            <p>{{ proveedor.notas }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </article>
+        
+        <article class="col-sm-12 col-md-4">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-shopping-cart"></i></span>
+                    <h2>Pedidos de Compra</h2>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <ul class="list-unstyled">
+                            <li><i class="fa fa-shopping-cart"></i> Pedidos: <strong>0</strong></li>
+                            <li><i class="fa fa-truck"></i> Recepciones: <strong>0</strong></li>
+                        </ul>
+                        <hr>
+                        <p class="text-muted"><small>Funcionalidad disponible próximamente</small></p>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}

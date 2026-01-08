@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Editar {{ proveedor.nombre }} - ERP Genérico{% endblock %}
+
+{% block breadcrumb %}
+{{ super() }}
+<li>Proveedores</li>
+<li>{{ proveedor.nombre }}</li>
+<li>Editar</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xs-12 col-sm-7 col-md-7 col-lg-4">
+        <h1 class="page-title txt-color-blueDark">
+            <i class="fa fa-truck fa-fw"></i>
+            Proveedores
+            <span>&gt; Editar {{ proveedor.nombre }}</span>
+        </h1>
+    </div>
+</div>
+
+<section id="widget-grid">
+    <div class="row">
+        <article class="col-sm-12 col-md-10 col-lg-8">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-edit"></i></span>
+                    <h2>Modificar Datos del Proveedor</h2>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <form method="POST" class="smart-form">
+                            {{ form.hidden_tag() }}
+                            
+                            <fieldset>
+                                <legend>Información General</legend>
+                                
+                                <div class="row">
+                                    <section class="col col-6">
+                                        <label class="label">{{ form.nombre.label }}</label>
+                                        <label class="input">
+                                            {{ form.nombre(class="form-control") }}
+                                        </label>
+                                        {% if form.nombre.errors %}
+                                            <div class="note note-error">{{ form.nombre.errors[0] }}</div>
+                                        {% endif %}
+                                    </section>
+                                    
+                                    <section class="col col-6">
+                                        <label class="label">{{ form.cif_nif.label }}</label>
+                                        <label class="input">
+                                            {{ form.cif_nif(class="form-control") }}
+                                        </label>
+                                        {% if form.cif_nif.errors %}
+                                            <div class="note note-error">{{ form.cif_nif.errors[0] }}</div>
+                                        {% endif %}
+                                    </section>
+                                </div>
+                                
+                                <section>
+                                    <label class="label">{{ form.email.label }}</label>
+                                    <label class="input">
+                                        <i class="icon-append fa fa-envelope"></i>
+                                        {{ form.email(class="form-control") }}
+                                    </label>
+                                    {% if form.email.errors %}
+                                        <div class="note note-error">{{ form.email.errors[0] }}</div>
+                                    {% endif %}
+                                </section>
+                                
+                                <section>
+                                    <label class="label">{{ form.telefono.label }}</label>
+                                    <label class="input">
+                                        <i class="icon-append fa fa-phone"></i>
+                                        {{ form.telefono(class="form-control") }}
+                                    </label>
+                                </section>
+                            </fieldset>
+                            
+                            <fieldset>
+                                <legend>Dirección</legend>
+                                
+                                <section>
+                                    <label class="label">{{ form.direccion.label }}</label>
+                                    <label class="input">
+                                        {{ form.direccion(class="form-control") }}
+                                    </label>
+                                </section>
+                                
+                                <div class="row">
+                                    <section class="col col-3">
+                                        <label class="label">{{ form.codigo_postal.label }}</label>
+                                        <label class="input">
+                                            {{ form.codigo_postal(class="form-control") }}
+                                        </label>
+                                    </section>
+                                    
+                                    <section class="col col-5">
+                                        <label class="label">{{ form.ciudad.label }}</label>
+                                        <label class="input">
+                                            {{ form.ciudad(class="form-control") }}
+                                        </label>
+                                    </section>
+                                    
+                                    <section class="col col-4">
+                                        <label class="label">{{ form.pais.label }}</label>
+                                        <label class="input">
+                                            {{ form.pais(class="form-control") }}
+                                        </label>
+                                    </section>
+                                </div>
+                            </fieldset>
+                            
+                            <fieldset>
+                                <legend>Información Adicional</legend>
+                                
+                                <section>
+                                    <label class="label">{{ form.notas.label }}</label>
+                                    <label class="textarea">
+                                        {{ form.notas(class="form-control", rows=4) }}
+                                    </label>
+                                </section>
+                                
+                                <section>
+                                    <label class="checkbox">
+                                        {{ form.activo() }} <i></i>Proveedor Activo
+                                    </label>
+                                </section>
+                            </fieldset>
+                            
+                            <footer>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-save"></i> Guardar Cambios
+                                </button>
+                                <a href="{{ url_for('proveedores.detalle', proveedor_id=proveedor.id) }}" class="btn btn-default">
+                                    <i class="fa fa-times"></i> Cancelar
+                                </a>
+                            </footer>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}{{ cliente.nombre }} - ERP Genérico{% endblock %}
+
+{% block breadcrumb %}
+{{ super() }}
+<li>Clientes</li>
+<li>{{ cliente.nombre }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xs-12 col-sm-7 col-md-7 col-lg-4">
+        <h1 class="page-title txt-color-blueDark">
+            <i class="fa fa-user fa-fw"></i>
+            {{ cliente.nombre }}
+            <span>&gt; Detalle</span>
+        </h1>
+    </div>
+    <div class="col-xs-12 col-sm-5 col-md-5 col-lg-8">
+        <div class="btn-group pull-right" style="margin-top: 25px;">
+            <a href="{{ url_for('clientes.editar', cliente_id=cliente.id) }}" class="btn btn-warning">
+                <i class="fa fa-edit"></i> Editar
+            </a>
+            <a href="{{ url_for('clientes.lista') }}" class="btn btn-default">
+                <i class="fa fa-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<section id="widget-grid">
+    <div class="row">
+        <article class="col-sm-12 col-md-8">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-user"></i></span>
+                    <h2>Información del Cliente</h2>
+                    <span class="jarviswidget-loader"><i class="fa fa-refresh fa-spin"></i></span>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr>
+                                    <th width="30%">Estado</th>
+                                    <td>
+                                        {% if cliente.activo %}
+                                            <span class="label label-success"><i class="fa fa-check"></i> Activo</span>
+                                        {% else %}
+                                            <span class="label label-danger"><i class="fa fa-times"></i> Inactivo</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>CIF/NIF</th>
+                                    <td>{{ cliente.cif_nif }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Email</th>
+                                    <td><a href="mailto:{{ cliente.email }}">{{ cliente.email }}</a></td>
+                                </tr>
+                                <tr>
+                                    <th>Teléfono</th>
+                                    <td>{{ cliente.telefono or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Dirección</th>
+                                    <td>{{ cliente.direccion or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Código Postal</th>
+                                    <td>{{ cliente.codigo_postal or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Ciudad</th>
+                                    <td>{{ cliente.ciudad or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>País</th>
+                                    <td>{{ cliente.pais or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Fecha de Alta</th>
+                                    <td>{{ cliente.fecha_alta.strftime('%d/%m/%Y %H:%M') if cliente.fecha_alta else '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Última Modificación</th>
+                                    <td>{{ cliente.fecha_modificacion.strftime('%d/%m/%Y %H:%M') if cliente.fecha_modificacion else '-' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        {% if cliente.notas %}
+                        <div class="well">
+                            <h4><i class="fa fa-file-text-o"></i> Notas</h4>
+                            <p>{{ cliente.notas }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </article>
+        
+        <article class="col-sm-12 col-md-4">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-file-text"></i></span>
+                    <h2>Documentos</h2>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <ul class="list-unstyled">
+                            <li><i class="fa fa-file-o"></i> Ofertas: <strong>0</strong></li>
+                            <li><i class="fa fa-shopping-cart"></i> Pedidos: <strong>0</strong></li>
+                            <li><i class="fa fa-truck"></i> Albaranes: <strong>0</strong></li>
+                            <li><i class="fa fa-file-text"></i> Facturas: <strong>0</strong></li>
+                        </ul>
+                        <hr>
+                        <p class="text-muted"><small>Funcionalidad disponible próximamente</small></p>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Pedidos - ERP Genérico{% endblock %}
+
+{% block breadcrumb %}
+{{ super() }}
+<li>Pedidos</li>
+<li>Lista</li>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/smartadmin-production-plugins.min.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xs-12 col-sm-7 col-md-7 col-lg-4">
+        <h1 class="page-title txt-color-blueDark">
+            <i class="fa fa-shopping-cart fa-fw"></i>
+            Pedidos
+            <span>&gt; Lista de Pedidos</span>
+        </h1>
+    </div>
+</div>
+
+<section id="widget-grid">
+    <div class="row">
+        <article class="col-sm-12">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-shopping-cart"></i></span>
+                    <h2>Lista de Pedidos</h2>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <!-- Tabla de pedidos -->
+                        <table class="table table-striped table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Número</th>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Estado</th>
+                                <th>Total</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pedido in pedidos.items %}
+                            <tr>
+                                <td><a href="{{ url_for('pedidos.detalle', pedido_id=pedido.id) }}">{{ pedido.numero }}</a></td>
+                                <td>{{ pedido.fecha|date }}</td>
+                                <td>{{ pedido.cliente.nombre }}</td>
+                                <td>
+                                    {% if pedido.estado == 'pendiente' %}
+                                        <span class="label label-warning">Pendiente</span>
+                                    {% elif pedido.estado == 'en_preparacion' %}
+                                        <span class="label label-info">En Preparación</span>
+                                    {% elif pedido.estado == 'enviado' %}
+                                        <span class="label label-primary">Enviado</span>
+                                    {% elif pedido.estado == 'entregado' %}
+                                        <span class="label label-success">Entregado</span>
+                                    {% elif pedido.estado == 'cancelado' %}
+                                        <span class="label label-danger">Cancelado</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right">{{ pedido.total|currency }}</td>
+                                <td>
+                                    <a href="{{ url_for('pedidos.detalle', pedido_id=pedido.id) }}" class="btn btn-xs btn-primary"><i class="fa fa-eye"></i></a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-center">No hay pedidos registrados</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}

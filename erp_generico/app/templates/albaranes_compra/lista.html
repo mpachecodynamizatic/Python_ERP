@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Albaranes de Compra - ERP Genérico{% endblock %}
+
+{% block breadcrumb %}
+{{ super() }}
+<li>Albaranes de Compra</li>
+<li>Lista</li>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/smartadmin-production-plugins.min.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xs-12 col-sm-7 col-md-7 col-lg-4">
+        <h1 class="page-title txt-color-blueDark">
+            <i class="fa fa-cube fa-fw"></i>
+            Albaranes de Compra
+            <span>&gt; Lista</span>
+        </h1>
+    </div>
+</div>
+
+<section id="widget-grid">
+    <div class="row">
+        <article class="col-sm-12">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"><i class="fa fa-cube"></i></span>
+                    <h2>Lista de Albaranes de Compra</h2>
+                </header>
+                <div>
+                    <div class="widget-body">
+                        <table class="table table-striped table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Número</th>
+                                <th>Fecha</th>
+                                <th>Proveedor</th>
+                                <th>Pedido</th>
+                                <th>Estado</th>
+                                <th>Total</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for albaran in albaranes.items %}
+                            <tr>
+                                <td><a href="{{ url_for('albaranes_compra.detalle', albaran_id=albaran.id) }}">{{ albaran.numero }}</a></td>
+                                <td>{{ albaran.fecha|date }}</td>
+                                <td>{{ albaran.proveedor.nombre }}</td>
+                                <td>
+                                    {% if albaran.pedido_compra %}
+                                    <a href="{{ url_for('pedidos_compra.detalle', pedido_id=albaran.pedido_compra.id) }}">
+                                        {{ albaran.pedido_compra.numero }}
+                                    </a>
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if albaran.estado == 'pendiente' %}
+                                        <span class="label label-warning">Pendiente</span>
+                                    {% elif albaran.estado == 'recibido' %}
+                                        <span class="label label-info">Recibido</span>
+                                    {% elif albaran.estado == 'verificado' %}
+                                        <span class="label label-success">Verificado</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right">{{ albaran.total|currency }}</td>
+                                <td>
+                                    <a href="{{ url_for('albaranes_compra.detalle', albaran_id=albaran.id) }}" class="btn btn-xs btn-primary">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="7" class="text-center">No hay albaranes de compra registrados</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    {% if albaranes.pages > 1 %}
+                    <div class="text-center">
+                        <ul class="pagination">
+                            {% if albaranes.has_prev %}
+                            <li><a href="{{ url_for('albaranes_compra.lista', page=albaranes.prev_num) }}">&laquo;</a></li>
+                            {% endif %}
+                            
+                            {% for p in albaranes.iter_pages() %}
+                                {% if p %}
+                                    <li {% if p == albaranes.page %}class="active"{% endif %}>
+                                        <a href="{{ url_for('albaranes_compra.lista', page=p) }}">{{ p }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if albaranes.has_next %}
+                            <li><a href="{{ url_for('albaranes_compra.lista', page=albaranes.next_num) }}">&raquo;</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}

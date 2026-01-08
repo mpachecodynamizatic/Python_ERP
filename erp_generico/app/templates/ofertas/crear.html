@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% block title %}Nueva Oferta - ERP Genérico{% endblock %}
+{% block breadcrumb %}
+<li><a href="{{ url_for('main.dashboard') }}">Inicio</a></li>
+<li><a href="{{ url_for('ofertas.lista') }}">Ofertas</a></li>
+<li>Nueva Oferta</li>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title txt-color-blueDark"><i class="fa fa-file-o"></i> Nueva Oferta</h1>
+
+<section id="widget-grid">
+    <div class="row">
+        <article class="col-sm-12">
+            <div class="jarviswidget" data-widget-colorbutton="false" data-widget-editbutton="false">
+                <header>
+                    <span class="widget-icon"> <i class="fa fa-edit"></i> </span>
+                    <h2>Datos de la Oferta</h2>
+                </header>
+                
+                <div class="widget-body">
+                    <form id="formOferta" action="{{ url_for('ofertas.crear') }}" method="POST" class="smart-form">
+                        <fieldset>
+                            <div class="row">
+                                <section class="col col-6">
+                                    <label class="label">Cliente *</label>
+                                    <label class="select">
+                                        <select name="cliente_id" id="cliente_id" required>
+                                            <option value="">Seleccione un cliente...</option>
+                                            {% for cliente in clientes %}
+                                            <option value="{{ cliente.id }}">{{ cliente.nombre }}</option>
+                                            {% endfor %}
+                                        </select> <i></i>
+                                    </label>
+                                </section>
+                                <section class="col col-3">
+                                    <label class="label">Fecha *</label>
+                                    <label class="input">
+                                        <i class="icon-append fa fa-calendar"></i>
+                                        <input type="date" name="fecha" id="fecha" required>
+                                    </label>
+                                </section>
+                                <section class="col col-3">
+                                    <label class="label">Fecha Validez *</label>
+                                    <label class="input">
+                                        <i class="icon-append fa fa-calendar"></i>
+                                        <input type="date" name="fecha_validez" id="fecha_validez" required>
+                                    </label>
+                                </section>
+                            </div>
+                            
+                            <section>
+                                <label class="label">Observaciones</label>
+                                <label class="textarea">
+                                    <textarea name="observaciones" rows="3"></textarea>
+                                </label>
+                            </section>
+                        </fieldset>
+                        
+                        <fieldset>
+                            <legend>Líneas de la Oferta</legend>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="tablaLineas">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 40%">Producto</th>
+                                            <th style="width: 15%">Cantidad</th>
+                                            <th style="width: 15%">Precio</th>
+                                            <th style="width: 10%">Descuento %</th>
+                                            <th style="width: 15%">Importe</th>
+                                            <th style="width: 5%"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lineasBody">
+                                        <!-- Las líneas se agregarán aquí dinámicamente -->
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="6">
+                                                <button type="button" class="btn btn-success btn-sm" onclick="agregarLinea()">
+                                                    <i class="fa fa-plus"></i> Agregar Línea
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" class="text-right"><strong>Subtotal:</strong></td>
+                                            <td class="text-right"><strong id="subtotal">0.00 €</strong></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" class="text-right"><strong>IVA (21%):</strong></td>
+                                            <td class="text-right"><strong id="iva">0.00 €</strong></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" class="text-right"><strong>Total:</strong></td>
+                                            <td class="text-right"><strong id="total">0.00 €</strong></td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            
+                            <input type="hidden" name="lineas_json" id="lineas_json">
+                        </fieldset>
+                        
+                        <footer>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-save"></i> Guardar Oferta
+                            </button>
+                            <a href="{{ url_for('ofertas.lista') }}" class="btn btn-default">
+                                <i class="fa fa-times"></i> Cancelar
+                            </a>
+                        </footer>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+
+<script>
+// Productos disponibles
+const productos = {{ productos|tojson }};
+let lineas = [];
+let lineaIdCounter = 1;
+
+// Establecer fecha actual por defecto
+document.getElementById('fecha').valueAsDate = new Date();
+// Establecer fecha de validez 30 días después
+let fechaValidez = new Date();
+fechaValidez.setDate(fechaValidez.getDate() + 30);
+document.getElementById('fecha_validez').valueAsDate = fechaValidez;
+
+function agregarLinea() {
+    const lineaId = lineaIdCounter++;
+    
+    const linea = {
+        id: lineaId,
+        producto_id: '',
+        cantidad: 1,
+        precio_unitario: 0,
+        descuento: 0,
+        importe: 0
+    };
+    
+    lineas.push(linea);
+    renderLineas();
+}
+
+function eliminarLinea(lineaId) {
+    lineas = lineas.filter(l => l.id !== lineaId);
+    renderLineas();
+}
+
+function actualizarLinea(lineaId, campo, valor) {
+    const linea = lineas.find(l => l.id === lineaId);
+    if (!linea) return;
+    
+    if (campo === 'producto_id') {
+        linea.producto_id = parseInt(valor);
+        // Actualizar precio del producto seleccionado
+        const producto = productos.find(p => p.id === linea.producto_id);
+        if (producto) {
+            linea.precio_unitario = producto.precio_venta;
+            document.getElementById(`precio_${lineaId}`).value = producto.precio_venta.toFixed(2);
+        }
+    } else if (campo === 'cantidad') {
+        linea.cantidad = parseFloat(valor) || 0;
+    } else if (campo === 'precio_unitario') {
+        linea.precio_unitario = parseFloat(valor) || 0;
+    } else if (campo === 'descuento') {
+        linea.descuento = parseFloat(valor) || 0;
+    }
+    
+    calcularImporteLinea(linea);
+    calcularTotales();
+}
+
+function calcularImporteLinea(linea) {
+    const subtotal = linea.cantidad * linea.precio_unitario;
+    const descuentoImporte = subtotal * (linea.descuento / 100);
+    linea.importe = subtotal - descuentoImporte;
+    
+    // Actualizar en la tabla
+    const importeCell = document.getElementById(`importe_${linea.id}`);
+    if (importeCell) {
+        importeCell.textContent = linea.importe.toFixed(2) + ' €';
+    }
+}
+
+function calcularTotales() {
+    const subtotal = lineas.reduce((sum, l) => sum + l.importe, 0);
+    const iva = subtotal * 0.21;
+    const total = subtotal + iva;
+    
+    document.getElementById('subtotal').textContent = subtotal.toFixed(2) + ' €';
+    document.getElementById('iva').textContent = iva.toFixed(2) + ' €';
+    document.getElementById('total').textContent = total.toFixed(2) + ' €';
+}
+
+function renderLineas() {
+    const tbody = document.getElementById('lineasBody');
+    tbody.innerHTML = '';
+    
+    lineas.forEach(linea => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>
+                <select class="form-control" onchange="actualizarLinea(${linea.id}, 'producto_id', this.value)">
+                    <option value="">Seleccione producto...</option>
+                    ${productos.map(p => `
+                        <option value="${p.id}" ${linea.producto_id === p.id ? 'selected' : ''}>
+                            ${p.codigo} - ${p.nombre}
+                        </option>
+                    `).join('')}
+                </select>
+            </td>
+            <td>
+                <input type="number" class="form-control" value="${linea.cantidad}" min="0" step="0.01"
+                       onchange="actualizarLinea(${linea.id}, 'cantidad', this.value)">
+            </td>
+            <td>
+                <input type="number" class="form-control" id="precio_${linea.id}" value="${linea.precio_unitario.toFixed(2)}" 
+                       min="0" step="0.01" onchange="actualizarLinea(${linea.id}, 'precio_unitario', this.value)">
+            </td>
+            <td>
+                <input type="number" class="form-control" value="${linea.descuento}" min="0" max="100" step="0.01"
+                       onchange="actualizarLinea(${linea.id}, 'descuento', this.value)">
+            </td>
+            <td class="text-right" id="importe_${linea.id}">${linea.importe.toFixed(2)} €</td>
+            <td>
+                <button type="button" class="btn btn-danger btn-xs" onclick="eliminarLinea(${linea.id})">
+                    <i class="fa fa-trash"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+    
+    calcularTotales();
+}
+
+// Preparar datos antes de enviar
+document.getElementById('formOferta').addEventListener('submit', function(e) {
+    if (lineas.length === 0) {
+        e.preventDefault();
+        alert('Debe agregar al menos una línea a la oferta');
+        return false;
+    }
+    
+    // Convertir líneas a JSON
+    const lineasData = lineas.map(l => ({
+        producto_id: l.producto_id,
+        cantidad: l.cantidad,
+        precio_unitario: l.precio_unitario,
+        descuento: l.descuento
+    }));
+    
+    document.getElementById('lineas_json').value = JSON.stringify(lineasData);
+});
+
+// Agregar primera línea automáticamente
+agregarLinea();
+</script>
+
+{% endblock %}
